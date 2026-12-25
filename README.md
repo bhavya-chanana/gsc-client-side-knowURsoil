@@ -19,18 +19,52 @@ KnowURSoil is a client-side application for a plant monitoring system. It is des
 
 ## Software Requirements
 
-- Python 3.11
-- Tkinter for GUI
-- PostgreSQL
-- Adafruit_DHT library
-- RPi.GPIO library
+- Raspberry Pi OS with a desktop, because the app opens a window
+- Python 3.9 to 3.11 with Tkinter
+- A Postgres database, shared with the [web app](https://github.com/bhavya-chanana/gsc-soilanalyzer)
 
-## Installation
+## Run it yourself
 
-1. Clone the repository: git clone https://github.com/Quantum2511/gsc-client-side-knowURsoil.git
-2. Install required packages:
-pip install -r requirements.txt
+Set up the [web app](https://github.com/bhavya-chanana/gsc-soilanalyzer) first: it creates the database tables, and it's where you make your account.
 
+1. On the Raspberry Pi, install Tkinter and the GPIO library:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y python3-tk python3-venv libgpiod2
+   ```
+
+2. Get the code and install it:
+
+   ```bash
+   git clone https://github.com/bhavya-chanana/gsc-client-side-knowURsoil.git
+   cd gsc-client-side-knowURsoil
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. Copy the settings file, then open `.env` and put in the same `DATABASE_URL` as the web app:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Git ignores `.env`, so your password stays on the Pi.
+
+4. If you didn't create the tables with the web app, run [`schema.sql`](schema.sql) on your database once:
+
+   ```bash
+   psql "your-connection-string" -f schema.sql
+   ```
+
+5. Connect the sensors as shown below, then start the app:
+
+   ```bash
+   python gsc-client-side-soilReader.py
+   ```
+
+6. Sign in with the account you made in the web app and press **Record and Send**. The reading then shows up in the web app under **Get User from Sensor**.
 
 ## Sensor Connections
 
@@ -44,23 +78,11 @@ Connect the sensors to the Raspberry Pi GPIO pins as follows:
 - OUT -> GPIO 24
 - **DHT11 Sensor**: Connect the data pin to GPIO 4 (D4)
 
-## Configuration
-
-1. PostgreSQL server is setup on neon-tech
-2. Connection string is stored in .env file
-
-## Usage
-
-Run the application using Python:
-python3.11 gsc-client-side-soilReader.py
-
-Follow the on-screen instructions to sign in and use the application.
-
-
 ## File Structure
 
 - `gsc-client-side-soilReader.py`: Main Python script for reading soil sensor data.
-- `.env`: Environment variables for database configuration.
+- `.env.example`: Template for your own `.env` file.
+- `schema.sql`: Creates the database tables.
 - `requirements.txt`: Lists all Python dependencies.
 
 ## Contributing
